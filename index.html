@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Para Você, Meu Amor ♥</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Great+Vibes&family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ════════════════════════════════
+       TOKENS
+    ════════════════════════════════ */
+    :root {
+      --deep:   #0D0208;
+      --card:   #1C0810;
+      --crimson:#9E1B32;
+      --rose:   #C84B68;
+      --blush:  #F2B8C6;
+      --petal:  #FDF0F3;
+      --gold:   #C8A45A;
+      --gold-d: rgba(200,164,90,0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--deep);
+      color: var(--petal);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+      /* iOS safe areas */
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* ════════════════════════════════
+       CANVAS (corações caindo)
+    ════════════════════════════════ */
+    #hearts-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.38;
+    }
+
+    /* ════════════════════════════════
+       LAYOUT COMPARTILHADO
+    ════════════════════════════════ */
+    .z1 { position: relative; z-index: 1; }
+
+    .section {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 6rem 1.5rem;
+    }
+
+    .section--wide {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 7rem;
+    }
+
+    .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      text-align: center;
+      color: var(--petal);
+      margin-bottom: 3rem;
+    }
+
+    /* ════════════════════════════════
+       HERO
+    ════════════════════════════════ */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      background: radial-gradient(ellipse 90% 65% at 50% 0%, #42091A 0%, var(--deep) 68%);
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .hero-kicker {
+      font-family: 'Great Vibes', cursive;
+      color: var(--gold);
+      font-size: clamp(1.4rem, 5vw, 2.3rem);
+      opacity: 0;
+      animation: arise 1s 0.4s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .hero-h1 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      /* Mobile-safe: never wider than screen */
+      font-size: clamp(2.8rem, 13vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--petal);
+      margin-top: 0.25em;
+      opacity: 0;
+      word-break: keep-all;
+      animation: arise 1.1s 0.7s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .hero-h1 em { color: var(--rose); font-style: normal; }
+
+    /* ✏️ PERSONALIZE: nomes do casal */
+    .hero-names {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.8rem, 6vw, 4rem);
+      color: var(--blush);
+      margin-top: 1.2rem;
+      opacity: 0;
+      animation: arise 1s 1.1s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .hero-dateline {
+      margin-top: 1.8rem;
+      font-size: clamp(0.62rem, 2vw, 0.76rem);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      animation: arise 1s 1.5s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      animation: arise 1s 2s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .scroll-cue span {
+      font-size: 0.65rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--rose);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--rose), transparent);
+      animation: drip 2.2s 2.6s ease-in-out infinite;
+    }
+
+    /* ════════════════════════════════
+       CONTADOR (tempo junto)
+    ════════════════════════════════ */
+    .countdown-band {
+      background: radial-gradient(ellipse 100% 70% at 50% 100%, rgba(158,27,50,0.13) 0%, transparent 75%);
+      border-top: 1px solid rgba(200,75,104,0.1);
+      border-bottom: 1px solid rgba(200,75,104,0.1);
+    }
+
+    /* 6 blocos: 3 colunas desktop, 2 no mobile */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+
+    .count-block {
+      background: var(--card);
+      border: 1px solid rgba(200,75,104,0.14);
+      border-radius: 3px;
+      padding: 1.8rem 0.8rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .count-block::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(200,75,104,0.5), transparent);
+    }
+
+    .count-num {
+      font-family: 'Playfair Display', serif;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      font-weight: 700;
+      color: var(--rose);
+      line-height: 1;
+      display: block;
+    }
+
+    .count-lbl {
+      font-size: 0.65rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-top: 0.5rem;
+      opacity: 0.65;
+    }
+
+    /* ════════════════════════════════
+       CARTA
+    ════════════════════════════════ */
+    .carta {
+      background: var(--card);
+      border: 1px solid rgba(200,75,104,0.12);
+      border-radius: 2px;
+      padding: clamp(2rem, 8vw, 4.5rem) clamp(1.5rem, 8vw, 5rem);
+      position: relative;
+    }
+
+    .carta-seal {
+      position: absolute;
+      top: -1.1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      padding: 0 1.2rem;
+      color: var(--rose);
+      font-size: 1.5rem;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .carta-date {
+      font-size: 0.74rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2.2rem;
+    }
+
+    .carta-para {
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      font-style: italic;
+      line-height: 1.95;
+      color: var(--blush);
+    }
+
+    .carta-para + .carta-para { margin-top: 1.6rem; }
+
+    .carta-sign {
+      margin-top: 3rem;
+      text-align: right;
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2rem, 6vw, 3rem);
+      color: var(--rose);
+    }
+
+    /* ════════════════════════════════
+       GALERIA (Polaroids)
+    ════════════════════════════════ */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+    }
+
+    .polaroid {
+      background: #f5eee8;
+      padding: 0.85rem 0.85rem 3rem;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.4);
+      transform: rotate(var(--r, 0deg));
+      transition: transform 0.4s cubic-bezier(.22,1,.36,1), box-shadow 0.3s;
+      cursor: default;
+      position: relative;
+      z-index: 1;
+      /* better touch tap: remove rotation on tap for mobile */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .polaroid:hover,
+    .polaroid:focus-within {
+      transform: rotate(0deg) translateY(-8px) scale(1.03);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.72), 0 4px 10px rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+
+    .polaroid:nth-child(1) { --r: -2.4deg; }
+    .polaroid:nth-child(2) { --r:  1.7deg; }
+    .polaroid:nth-child(3) { --r: -1.1deg; }
+    .polaroid:nth-child(4) { --r:  2.2deg; }
+    .polaroid:nth-child(5) { --r: -1.8deg; }
+    .polaroid:nth-child(6) { --r:  1.0deg; }
+
+    /* ✏️ PERSONALIZE: substitua emojis por <img src="foto.jpg"> */
+    .polaroid-photo {
+      width: 100%;
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #42091A 0%, #6B1220 45%, #A11C2E 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2rem, 5vw, 3rem);
+      overflow: hidden;
+    }
+
+    .polaroid-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-caption {
+      color: #3a2020;
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      font-weight: 500;
+      text-align: center;
+      padding-top: 0.75rem;
+      line-height: 1.3;
+    }
+
+    /* ════════════════════════════════
+       SEÇÃO SPOTIFY
+    ════════════════════════════════ */
+    .music-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .music-desc {
+      font-style: italic;
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      color: var(--blush);
+      text-align: center;
+      max-width: 480px;
+      line-height: 1.8;
+    }
+
+    /* ✏️ PERSONALIZE: cole o src embed do Spotify */
+    .spotify-wrap {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 50px rgba(158,27,50,0.38);
+    }
+
+    .spotify-wrap iframe { display: block; width: 100%; border: none; }
+
+    /* ════════════════════════════════
+       BOTÃO FLUTUANTE DE MÚSICA
+    ════════════════════════════════ */
+    .music-fab {
+      position: fixed;
+      bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
+      right: 1.6rem;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--crimson);
+      border: 1px solid rgba(200,75,104,0.4);
+      color: var(--petal);
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      transition: background 0.25s, transform 0.2s;
+      box-shadow: 0 4px 22px rgba(158,27,50,0.65);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .music-fab:hover  { background: var(--rose); transform: scale(1.08); }
+    .music-fab:active { transform: scale(0.94); }
+
+    .music-fab.is-playing {
+      background: var(--rose);
+      animation: fabPulse 2.4s ease infinite;
+    }
+
+    /* tooltip "Toque para ouvir" — aparece por 4s no início */
+    .fab-tooltip {
+      position: fixed;
+      bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px) + 68px);
+      right: 1.6rem;
+      background: rgba(28,8,16,0.92);
+      color: var(--blush);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      border: 1px solid rgba(200,75,104,0.2);
+      white-space: nowrap;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      animation: tooltipShow 1s 2.5s forwards, tooltipHide 0.6s 6s forwards;
+    }
+
+    @keyframes tooltipShow { to { opacity: 1; } }
+    @keyframes tooltipHide { to { opacity: 0; } }
+
+    /* ════════════════════════════════
+       FOOTER
+    ════════════════════════════════ */
+    .site-footer {
+      padding: calc(3rem + env(safe-area-inset-bottom, 0px)) 1.5rem 3rem;
+      text-align: center;
+      border-top: 1px solid rgba(200,75,104,0.1);
+    }
+
+    .footer-heart {
+      font-size: 1.6rem;
+      color: var(--rose);
+      animation: pulse 1.8s ease infinite;
+      display: block;
+    }
+
+    .footer-text {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-d);
+      margin-top: 1rem;
+    }
+
+    /* ════════════════════════════════
+       ANIMATIONS
+    ════════════════════════════════ */
+    @keyframes arise {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drip {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+      60%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      100% { transform: scaleY(1); transform-origin: top; opacity: 0; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.28); }
+    }
+
+    @keyframes fabPulse {
+      0%, 100% { box-shadow: 0 4px 22px rgba(158,27,50,0.65), 0 0 0 0   rgba(200,75,104,0.4); }
+      50%       { box-shadow: 0 4px 22px rgba(158,27,50,0.65), 0 0 0 13px rgba(200,75,104,0); }
+    }
+
+    /* ════════════════════════════════
+       RESPONSIVO (MOBILE)
+    ════════════════════════════════ */
+    @media (max-width: 640px) {
+      /* Countdown: 2 colunas no mobile */
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+
+      /* Galeria: 2 colunas */
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+
+      /* Remove rotação das polaroids no mobile (evita clip) */
+      .polaroid { --r: 0deg !important; }
+    }
+
+    @media (max-width: 380px) {
+      /* Galeria: 1 coluna em telas muito pequenas */
+      .gallery-grid { grid-template-columns: 1fr; max-width: 280px; margin: 0 auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Corações caindo (decoração de fundo) -->
+  <canvas id="hearts-canvas" aria-hidden="true"></canvas>
+
+  <!--
+    ✏️ MÚSICA DE FUNDO
+    Adicione um arquivo MP3 na mesma pasta do HTML e coloque o nome aqui.
+    Exemplo: se o arquivo se chama "nossa-musica.mp3", use:
+      <source src="nossa-musica.mp3" type="audio/mpeg">
+
+    Também é possível usar uma URL completa de uma música pública:
+      <source src="https://exemplo.com/musica.mp3" type="audio/mpeg">
+  -->
+  <audio id="bg-audio" loop preload="none">
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Tooltip -->
+  <div class="fab-tooltip" aria-hidden="true">♪ toque para ouvir</div>
+
+  <!-- Botão flutuante de música -->
+  <button id="music-fab" class="music-fab" aria-label="Tocar música de fundo" title="Tocar música">
+    <span id="music-icon">♪</span>
+  </button>
+
+  <!-- ══════════════════
+       HERO
+  ══════════════════ -->
+  <section class="hero z1" aria-label="Cabeçalho">
+    <p class="hero-kicker">Um presente especial para você</p>
+    <h1 class="hero-h1">Para <em>você,</em><br>meu amor</h1>
+
+    <!-- ✏️ PERSONALIZE: nomes do casal -->
+    <p class="hero-names">João &amp; Melissa</p>
+
+    <p class="hero-dateline">Dia dos Namorados · 12 de Junho</p>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span>rolar</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       CONTADOR (tempo junto)
+  ══════════════════ -->
+  <div class="countdown-band z1">
+    <div class="section">
+      <!-- ✏️ PERSONALIZE: data de início do namoro -->
+      <p class="eyebrow">Juntos desde 17.05.2024</p>
+      <h2 class="section-heading">Quanto tempo juntos…</h2>
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="count-block">
+          <span class="count-num" id="cd-years">--</span>
+          <span class="count-lbl">Anos</span>
+        </div>
+        <div class="count-block">
+          <span class="count-num" id="cd-months">--</span>
+          <span class="count-lbl">Meses</span>
+        </div>
+        <div class="count-block">
+          <span class="count-num" id="cd-days">--</span>
+          <span class="count-lbl">Dias</span>
+        </div>
+        <div class="count-block">
+          <span class="count-num" id="cd-hours">--</span>
+          <span class="count-lbl">Horas</span>
+        </div>
+        <div class="count-block">
+          <span class="count-num" id="cd-mins">--</span>
+          <span class="count-lbl">Minutos</span>
+        </div>
+        <div class="count-block">
+          <span class="count-num" id="cd-secs">--</span>
+          <span class="count-lbl">Segundos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════
+       CARTA
+  ══════════════════ -->
+  <div class="z1">
+    <div class="section">
+      <p class="eyebrow">Uma carta para você</p>
+      <h2 class="section-heading">Do fundo do meu coração</h2>
+
+      <div class="carta" role="article" aria-label="Carta de amor">
+        <div class="carta-seal" aria-hidden="true">♥</div>
+
+        <!-- ✏️ PERSONALIZE: cidade e data -->
+        <p class="carta-date">Itapecerica da Serra, 12 de junho de 2026</p>
+
+        <!-- ✏️ PERSONALIZE: texto da carta -->
+        <p class="carta-para">
+          Antes de tudo, quero te agradecer por todos os momentos que já vivemos juntos. São tantas lembranças, tantas conversas, risadas, passeios e momentos simples que se tornaram especiais, porque ao seu lado até os dias mais comuns se transformam em algo feliz e inesquecível para mim. Obrigado por tudo o que você faz por mim, pela paciência que tem comigo, pelo carinho, pelo cuidado e por sempre dar o seu melhor. Em todos esses dois anos juntos, você nunca deixou de me mostrar o quanto é uma pessoa incrível, e eu sou muito grato por ter você na minha vida. Também quero te agradecer por ter me dado uma segunda família. Uma nova mãe e um paizão, amo vocês demais! Obrigado por todos os nossos passeios turistando SP. Quem diria que andar por aí, conhecer lugares novos, tirar fotos e viver pequenas aventuras se tornaria uma das minhas coisas favoritas? Não importa para onde vamos, porque o que realmente faz tudo ser especial é estar ao seu lado.
+        </p>
+        <p class="carta-para">
+          Obrigado por estar comigo em todas as conquistas que tivemos até aqui, principalmente na nossa mais nova aquisição: o nosso Celtinha VERMELHO FERRARI kkkkkk. Pode parecer simples para algumas pessoas, mas para mim é mais uma prova de tudo o que estamos construindo juntos, e não existe ninguém com quem eu gostaria de compartilhar essas vitórias além de você. Também quero te agradecer por sempre me apoiar nessa nova jornada que iniciei na Odontologia. Seu incentivo, seu carinho e a confiança que você deposita em mim me dão ainda mais forças para continuar correndo atrás dos meus sonhos. E, da mesma forma que você me apoia, quero que saiba o quanto eu tenho orgulho de você. Ver você começando essa nova fase da sua vida, caminhando para se tornar uma futura professora, enche meu coração de felicidade. Tenho certeza de que você será uma profissional incrível, porque além de inteligente, você tem um coração enorme e uma dedicação gigantesca. Você é, e sempre será, MEU ORGULHO.
+        </p>
+        <p class="carta-para">
+          Nesses dois anos, passamos por muita coisa, criamos memórias que vou guardar para sempre e, acima de tudo, construímos um amor que cresce a cada dia. E, sinceramente, não existe ninguém com quem eu gostaria de viver tudo isso além de você. Quero que você saiba que eu te amo muitoooooo, eu te amo muitão, e sempre vou te amar. Você sempre será a minha Princesa, e eu espero continuar fazendo parte da sua vida por muitos e muitos anos. Nunca se esqueça disso. Obrigado por ser essa menina incrível que você é. Obrigado por me fazer tão feliz. Obrigado por ser você. Bom, termino minha mensagem por aqui… porque, se eu continuar escrevendo, vou acabar me emocionando.
+        </p>
+        <p class="carta-para">
+          Com todo o meu amor, hoje e sempre.
+        </p>
+
+        <!-- ✏️ PERSONALIZE: seu nome -->
+        <p class="carta-sign">João</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════
+       GALERIA
+  ══════════════════ -->
+  <div class="z1">
+    <div class="section--wide">
+      <p class="eyebrow">Nossa história</p>
+      <h2 class="section-heading">Momentos que ficarão para sempre</h2>
+
+      <!--
+        ✏️ PERSONALIZE: para adicionar suas fotos, substitua o conteúdo
+        de cada .polaroid-photo por:
+          <img src="NOME_DA_FOTO.jpg" alt="Descrição">
+        O arquivo de foto deve estar na mesma pasta que este HTML.
+      -->
+      <div class="gallery-grid">
+        <div class="polaroid">
+          <div class="polaroid-photo"><img src="foto1.jpg" alt="Aquele jantar especial"></div>
+          <p class="polaroid-caption">Aquele jantar especial</p>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-photo"><img src="foto2.jpg" alt="Aquele passeio marcante"></div>
+          <p class="polaroid-caption">Aquele passeio marcante</p>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-photo"><img src="foto3.jpg" alt="Turistando SP"></div>
+          <p class="polaroid-caption">Turistando SP</p>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-photo"><img src="foto4.jpg" alt="Felicidade completa"></div>
+          <p class="polaroid-caption">Felicidade completa</p>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-photo"><img src="foto5.jpg" alt="Comemorando juntos"></div>
+          <p class="polaroid-caption">Comemorando juntos</p>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-photo"><img src="foto6.jpg" alt="Para sempre"></div>
+          <p class="polaroid-caption">Para sempre</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════
+       MÚSICA (playlist)
+  ══════════════════ -->
+  <div class="z1">
+    <div class="section">
+      <p class="eyebrow">Nossa trilha sonora</p>
+      <h2 class="section-heading">As músicas que me lembram de você</h2>
+      <div class="music-inner">
+        <!-- ✏️ PERSONALIZE: frase sobre a playlist -->
+        <p class="music-desc">
+          Cada vez que ouço essas músicas, só consigo pensar em você.
+        </p>
+
+        <!--
+          ✏️ PERSONALIZE: Spotify embed.
+          Como obter: playlist → ••• → Compartilhar → Incorporar playlist → copiar src
+        -->
+        <div class="spotify-wrap">
+          <iframe
+            src="https://open.spotify.com/embed/playlist/7iYKE83CjaPZfaDNRv37db?utm_source=generator&theme=0"
+            height="380"
+            frameborder="0"
+            allowfullscreen
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="Nossa playlist">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════
+       FOOTER
+  ══════════════════ -->
+  <footer class="site-footer z1">
+    <span class="footer-heart" aria-hidden="true">♥</span>
+    <!-- ✏️ PERSONALIZE: nomes e data -->
+    <p class="footer-text">João &amp; Melissa · Para sempre · 17.05.2024</p>
+  </footer>
+
+  <!-- ══════════════════
+       SCRIPTS
+  ══════════════════ -->
+  <script>
+    /* ═══════════════════════════════
+       CONTADOR — tempo desde 17/05/2024
+       ✏️ PERSONALIZE: altere START se quiser outra data de início
+    ═══════════════════════════════ */
+    const START = new Date(2024, 4, 17, 0, 0, 0); // mês é 0-indexado: 4 = maio
+
+    function getElapsed() {
+      const now = new Date();
+
+      // Componentes de calendário
+      let y  = now.getFullYear() - START.getFullYear();
+      let mo = now.getMonth()    - START.getMonth();
+      let d  = now.getDate()     - START.getDate();
+
+      if (d < 0) {
+        mo--;
+        d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      }
+      if (mo < 0) { y--; mo += 12; }
+
+      // Componentes de tempo (hora do dia)
+      const startSecs = START.getHours() * 3600 + START.getMinutes() * 60 + START.getSeconds();
+      const nowSecs   = now.getHours()   * 3600 + now.getMinutes()   * 60 + now.getSeconds();
+      let timeDiff = nowSecs - startSecs;
+
+      if (timeDiff < 0) {
+        timeDiff += 86400;
+        d--;
+        if (d < 0) {
+          mo--;
+          d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+          if (mo < 0) { y--; mo += 12; }
+        }
+      }
+
+      const h  = Math.floor(timeDiff / 3600);
+      const mi = Math.floor((timeDiff % 3600) / 60);
+      const s  = timeDiff % 60;
+
+      return { y, mo, d, h, mi, s };
+    }
+
+    function tick() {
+      const e   = getElapsed();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('cd-years').textContent  = pad(e.y);
+      document.getElementById('cd-months').textContent = pad(e.mo);
+      document.getElementById('cd-days').textContent   = pad(e.d);
+      document.getElementById('cd-hours').textContent  = pad(e.h);
+      document.getElementById('cd-mins').textContent   = pad(e.mi);
+      document.getElementById('cd-secs').textContent   = pad(e.s);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* ═══════════════════════════════
+       MÚSICA DE FUNDO — botão flutuante
+    ═══════════════════════════════ */
+    const audio    = document.getElementById('bg-audio');
+    audio.volume   = 0.15; // volume de fundo suave (0 = mudo, 1 = máximo)
+    const fab      = document.getElementById('music-fab');
+    const fabIcon  = document.getElementById('music-icon');
+    let   started  = false;
+
+    function startMusic() {
+      if (started) return;
+      audio.play()
+        .then(() => {
+          started = true;
+          fab.classList.add('is-playing');
+          fabIcon.textContent = '♫';
+        })
+        .catch(() => { /* bloqueado pelo navegador — espera clique manual */ });
+    }
+
+    function toggleMusic() {
+      if (audio.paused) {
+        audio.play().then(() => {
+          started = true;
+          fab.classList.add('is-playing');
+          fabIcon.textContent = '♫';
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        fab.classList.remove('is-playing');
+        fabIcon.textContent = '♪';
+      }
+    }
+
+    // Tenta iniciar na primeira interação do usuário (exigido pelos navegadores)
+    ['click','touchstart','keydown','scroll'].forEach(evt => {
+      document.addEventListener(evt, startMusic, { once: true, passive: true });
+    });
+
+    // Botão flutuante: play/pause manual
+    fab.addEventListener('click', e => { e.stopPropagation(); toggleMusic(); });
+
+    /* ═══════════════════════════════
+       CORAÇÕES CAINDO (canvas)
+    ═══════════════════════════════ */
+    const canvas = document.getElementById('hearts-canvas');
+    const ctx    = canvas.getContext('2d');
+    const COLORS = ['#C84B68','#E8637C','#F2B8C6','#9E1B32','#FF9EB0'];
+
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize();
+    addEventListener('resize', resize, { passive: true });
+
+    const hearts = Array.from({ length: 28 }, () => ({
+      x:     Math.random() * innerWidth,
+      y:     Math.random() * -innerHeight,
+      s:     6 + Math.random() * 14,
+      speed: 0.3 + Math.random() * 0.65,
+      drift: (Math.random() - 0.5) * 0.4,
+      alpha: 0.18 + Math.random() * 0.45,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      angle: Math.random() * Math.PI * 2,
+      spin:  (Math.random() - 0.5) * 0.022,
+    }));
+
+    function drawHeart(s) {
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.30);
+      ctx.bezierCurveTo(0, 0, -s * 0.5, 0, -s * 0.5, s * 0.30);
+      ctx.bezierCurveTo(-s * 0.5, s * 0.70, 0, s * 0.90, 0, s);
+      ctx.bezierCurveTo(0, s * 0.90,  s * 0.5, s * 0.70,  s * 0.5, s * 0.30);
+      ctx.bezierCurveTo(s * 0.5, 0, 0, 0, 0, s * 0.30);
+      ctx.closePath();
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hearts.forEach(h => {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.angle);
+        ctx.globalAlpha = h.alpha;
+        ctx.fillStyle   = h.color;
+        drawHeart(h.s);
+        ctx.fill();
+        ctx.restore();
+        h.y += h.speed; h.x += h.drift; h.angle += h.spin;
+        if (h.y > canvas.height + 30) { h.y = -30; h.x = Math.random() * canvas.width; }
+      });
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+
+</body>
+</html>
